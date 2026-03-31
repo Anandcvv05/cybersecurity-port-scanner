@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NetScan Pro | Network Port Scanner</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="background-glow"></div>
+
+    <header class="topbar">
+        <div class="brand">
+            <h1>NetScan Pro</h1>
+            <p>AICTE Cybersecurity Internship Project</p>
+        </div>
+        <div class="badge">Authorized Use Only</div>
+    </header>
+
+    <main class="container">
+        <section class="left-panel card">
+            <h2>Start Scan</h2>
+            <p class="subtext">Enter the target and scan settings below.</p>
+
+            <form method="POST" action="/">
+                <div class="form-group">
+                    <label for="target">Target Host / IP Address</label>
+                    <input type="text" id="target" name="target" placeholder="e.g. 127.0.0.1 or scanme.nmap.org" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="ports">Ports</label>
+                    <input type="text" id="ports" name="ports" placeholder="e.g. 1-1024 or 22,80,443" required>
+                </div>
+
+                <div class="grid-2">
+                    <div class="form-group">
+                        <label for="timeout">Timeout</label>
+                        <input type="number" step="0.1" id="timeout" name="timeout" value="0.5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="threads">Max Threads</label>
+                        <input type="number" id="threads" name="threads" value="100" required>
+                    </div>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="banner" name="banner">
+                    <label for="banner">Enable Banner Grabbing</label>
+                </div>
+
+                <button type="submit" class="scan-btn">Start Scan</button>
+            </form>
+
+            <div class="note-box">
+                <h3>Safe Test Inputs</h3>
+                <ul>
+                    <li><strong>127.0.0.1</strong> with ports <strong>1-1024</strong></li>
+                    <li><strong>localhost</strong> with ports <strong>22,80,443</strong></li>
+                    <li><strong>scanme.nmap.org</strong> with ports <strong>22,80,443</strong></li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="right-panel">
+            <div class="card">
+                <h2>Scan Results</h2>
+                <p class="subtext">Results will appear here after scanning.</p>
+
+                {% if message %}
+                    <div class="message-box">
+                        {{ message }}
+                    </div>
+                {% endif %}
+
+                {% if results and results|length > 0 %}
+                    <div class="table-wrapper">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Port</th>
+                                    <th>Service</th>
+                                    <th>Risk</th>
+                                    <th>Note</th>
+                                    <th>Banner</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in results %}
+                                <tr>
+                                    <td>{{ row.port }}</td>
+                                    <td>{{ row.service }}</td>
+                                    <td>
+                                        <span class="risk {{ row.risk|lower }}">
+                                            {{ row.risk }}
+                                        </span>
+                                    </td>
+                                    <td>{{ row.note }}</td>
+                                    <td>{{ row.banner if row.banner else "-" }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <p>No results yet. Run a scan to view open ports and service details.</p>
+                    </div>
+                {% endif %}
+
+                {% if scan_data %}
+                <div class="export-row">
+                    <form method="POST" action="/download/txt" class="export-form">
+                        <input type="hidden" name="target" value="{{ scan_data.target }}">
+                        <input type="hidden" name="ports" value="{{ scan_data.ports_input }}">
+                        <input type="hidden" name="timeout" value="{{ scan_data.timeout }}">
+                        <input type="hidden" name="threads" value="{{ scan_data.threads }}">
+                        {% if scan_data.banner %}
+                        <input type="hidden" name="banner" value="on">
+                        {% endif %}
+                        <button type="submit" class="export-btn">Export TXT</button>
+                    </form>
+
+                    <form method="POST" action="/download/csv" class="export-form">
+                        <input type="hidden" name="target" value="{{ scan_data.target }}">
+                        <input type="hidden" name="ports" value="{{ scan_data.ports_input }}">
+                        <input type="hidden" name="timeout" value="{{ scan_data.timeout }}">
+                        <input type="hidden" name="threads" value="{{ scan_data.threads }}">
+                        {% if scan_data.banner %}
+                        <input type="hidden" name="banner" value="on">
+                        {% endif %}
+                        <button type="submit" class="export-btn">Export CSV</button>
+                    </form>
+
+                    <form method="POST" action="/download/json" class="export-form">
+                        <input type="hidden" name="target" value="{{ scan_data.target }}">
+                        <input type="hidden" name="ports" value="{{ scan_data.ports_input }}">
+                        <input type="hidden" name="timeout" value="{{ scan_data.timeout }}">
+                        <input type="hidden" name="threads" value="{{ scan_data.threads }}">
+                        {% if scan_data.banner %}
+                        <input type="hidden" name="banner" value="on">
+                        {% endif %}
+                        <button type="submit" class="export-btn">Export JSON</button>
+                    </form>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="card info-card">
+                <h2>Project Features</h2>
+                <div class="feature-grid">
+                    <div class="feature">TCP Port Scanning</div>
+                    <div class="feature">Multithreading</div>
+                    <div class="feature">Service Detection</div>
+                    <div class="feature">Risk Labeling</div>
+                    <div class="feature">Banner Grabbing</div>
+                    <div class="feature">Professional UI</div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <p>
+            Disclaimer: This project is for educational purposes and authorized security testing only.
+        </p>
+    </footer>
+</body>
+</html>

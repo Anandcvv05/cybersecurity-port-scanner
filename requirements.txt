@@ -1,0 +1,3 @@
+# Standard library only project
+Flask
+gunicorn
